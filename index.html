@@ -103,6 +103,8 @@ canvas.page{display:block;width:100%;height:auto;background:#fff;border-radius:1
 .bankbtn{margin-top:8px;border-color:#c9a227}.bankbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .bq b{display:block;line-height:1.7;margin-bottom:6px}.bq .opt2,.bq .right,.bq .wrong{padding:6px 10px;border-radius:10px;margin:4px 0;border:1px solid var(--gb)}.bq .right{background:rgba(48,209,88,.22)}.bq .wrong{background:rgba(255,69,58,.18)}.bq small{display:block;opacity:.75;margin-top:6px}
 #app .bq{animation:none}canvas.page{pointer-events:none;user-select:none}
+header.top,.tabbar{transition:translate .45s cubic-bezier(.22,.8,.25,1),opacity .35s}
+body.study header.top{translate:0 -130%;opacity:0;pointer-events:none}body.study .tabbar{translate:0 160%;opacity:0;pointer-events:none}
 </style></head><body><header class="top glass" dir="rtl"><div class="logos" id="logos"></div><div class="hrow"><button id="lg" aria-label="تغيير اللغة"></button><h1 data-i="app"></h1><button id="th" aria-label="الوضع الداكن"></button></div></header><main id="app"></main>
 <nav class="tabbar glass"><button data-t="home"><span class="ic">🏠</span><span data-i="home"></span></button><button data-t="exams"><span class="ic">📝</span><span data-i="exams"></span></button><button data-t="settings"><span class="ic">⚙️</span><span data-i="settings"></span></button></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -207,6 +209,8 @@ async function openNote(i){app.textContent='';scrollTo(0,0);const en=st.lang==='
  try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const doc=await pdfjsLib.getDocument({data:data.slice(),disableFontFace:true}).promise;msg.remove();
   for(let p=1;p<=doc.numPages&&box.isConnected;p++){const pg=await doc.getPage(p),v=pg.getViewport({scale:1.7}),c=el('canvas','',box,'page');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}}
  catch(e){msg.textContent=en?'Could not show the file; connect to the internet and try again.':'تعذر عرض الملف، شغّل النت وجرّب تاني.'}}
+let lastY=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-lastY,b=document.body.classList;
+ if(y<60||!document.querySelector('canvas.page'))b.remove('study');else if(d>6)b.add('study');else if(d<-6)b.remove('study');if(Math.abs(d)>6||y<60)lastY=y},{passive:true});
 function init(){
  document.getElementById('th').onclick=()=>{st.theme=isDark()?'light':'dark';save();applySt();if(tab==='settings'&&!document.body.classList.contains('inexam'))go(tab)};
  document.getElementById('lg').onclick=()=>{st.lang=st.lang==='ar'?'en':'ar';save();if(document.body.classList.contains('inexam')||document.querySelector('img[alt^="شهادة"]')){applySt();window.rr&&window.rr()}else go(tab)};
